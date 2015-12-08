@@ -5,12 +5,11 @@ ViewPager是support v4包中的一个控件，它能让你左右滑动来实现�
 下面来看一下用ViewPager来实现的APP的开机启动页
 
 首先看XML文件
+
     <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
               android:orientation="vertical">
-
-
     <android.support.v4.view.ViewPager
             android:id="@+id/pager"
             android:layout_width="match_parent"
