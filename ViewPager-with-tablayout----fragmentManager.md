@@ -2,6 +2,8 @@
 
 ViewPager是support v4包中的一个控件，它能让你左右滑动来实现内容的展示，比如app的开始启动页用viewPager就比较合适，左右翻看照片也可以用viewPager来实现。 每一个ViewPager都需要填充一个PagerAdapter
 
+ViewPager有个方法viewPager.setOffscreenPageLimit(3); 来设置当前页面的左右两边的缓存多数量 （3 就是当前page的左右各三个page缓存到内存，其他回收）。默认值是1
+
 下面来看一下用ViewPager来实现的APP的开机启动页
 
 首先看XML文件
@@ -260,4 +262,117 @@ style="@style/MyCustomTabLayout" 这个就是用来干这个用的，
         <item name="textAllCaps">true</item>
     </style>
 
+## FragmentManager 现在fragment的切换
 
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical">
+
+
+    <FrameLayout
+            android:id="@+id/fgm_content"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+    </FrameLayout>
+
+    <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="46dp">
+        <Button
+                android:id="@+id/b1"
+                android:layout_margin="3dp"
+                android:text="fgm1"
+                android:layout_weight="1"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"/>
+
+        <Button
+                android:id="@+id/b2"
+                android:text="fgm2"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"/>
+
+        <Button
+                android:id="@+id/b3"
+                android:text="fgm3"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"/>
+    </LinearLayout>
+
+    </LinearLayout>
+
+我们需要一个容器来存放fragment ,我们用的是framelayout
+
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.act_fgm);
+        FragmentManager fm = getSupportFragmentManager();
+        b1 = (Button) findViewById(R.id.b1);
+        b2 = (Button) findViewById(R.id.b2);
+        b3 = (Button) findViewById(R.id.b3);
+        b1.setOnClickListener(this);
+        b2.setOnClickListener(this);
+        b3.setOnClickListener(this);
+        FragmentTransaction ft1 = fm.beginTransaction();
+        ft1.add(R.id.fgm_content, fgm1);
+        ft1.commit();
+    }
+    
+    public void onClick(View v) {
+        FragmentTransaction ft = fm.beginTransaction();
+        switch (v.getId()) {
+            case R.id.b1:
+                if (fgm2.isAdded())
+                    ft.hide(fgm2);
+
+                if (fgm3.isAdded())
+                    ft.hide(fgm3);
+
+                if (fgm1.isAdded()) {
+                    ft.show(fgm1);
+                } else {
+                    ft.add(R.id.fgm_content, fgm1);
+                }
+                ft.commit();
+                break;
+            case R.id.b2:
+                if (fgm1.isAdded())
+                    ft.hide(fgm1);
+
+                if (fgm3.isAdded())
+                    ft.hide(fgm3);
+
+                if (fgm2.isAdded()) {
+                    ft.show(fgm2);
+                } else {
+                    ft.add(R.id.fgm_content, fgm2);
+                }
+                ft.commit();
+                break;
+            case R.id.b3:
+                if (fgm1.isAdded())
+                    ft.hide(fgm1);
+
+                if (fgm2.isAdded())
+                    ft.hide(fgm2);
+
+                if (fgm3.isAdded()) {
+                    ft.show(fgm3);
+                } else {
+                    ft.add(R.id.fgm_content, fgm3);
+                }
+                ft.commit();
+                break;
+        }
+    }
+
+代码就非常清晰了
+
+但是这里面有一个坑需要注意[fragment transaction 和Activity 状态丢失](http://blog.jobbole.com/66117/)
