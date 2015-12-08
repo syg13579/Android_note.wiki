@@ -159,11 +159,13 @@ ViewPager是support v4包中的一个控件，它能让你左右滑动来实现�
 
     }
 
-代码其实还蛮简单的，有个注意点就是 tabLayout.setupWithViewPager(viewPager); 他让tablayout 和ViewPager关联了起来，还有就是tab的样式了，他可以是简单的文字，也可以是自定义布局，（大部分情况下应该需要自定义布局）
+代码其实还蛮简单的，有个注意点就是 tabLayout.setupWithViewPager(viewPager); 他让tablayout 和ViewPager关联了起来，还有就是tab的样式了，他可以是简单的文字，也可以是自定义布局，（大部分情况下应该需要自定义布局）.
+
         for (int i = 0; i < tabLayout.getTabCount(); i++) {
             TabLayout.Tab tab = tabLayout.getTabAt(i);
             tab.setCustomView(adapter.getTabView(i));
         }
+
 就是用它来实现的，给tabLayou的tab重新定义个View就可以了。
 
 看一下adapter的实现：
