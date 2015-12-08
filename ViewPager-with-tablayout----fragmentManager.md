@@ -39,3 +39,52 @@ ViewPager是support v4包中的一个控件，它能让你左右滑动来实现�
         adapter.setViews(views);
 
 其实就是给ViewPager填充一个adapter
+
+主要看一下adapter的实现
+
+    public class PicPagerAdapter extends PagerAdapter {
+    private List<View> viewContainer = new ArrayList<View>();
+
+
+    public PicPagerAdapter() {
+        super();
+    }
+
+    public PicPagerAdapter(List<View> viewContainer) {
+        if (viewContainer != null)
+            this.viewContainer = viewContainer;
+    }
+
+    public void setViews(List<View> viewContainer) {
+        if (viewContainer != null) {
+            this.viewContainer = viewContainer;
+            notifyDataSetChanged();
+        }
+    }
+
+    @Override
+    public int getCount() {
+        return viewContainer.size();
+    }
+
+    @Override
+    public boolean isViewFromObject(View view, Object object) {
+        return view == object;
+    }
+
+    @Override
+    public Object instantiateItem(ViewGroup container, int position) {
+        container.addView(viewContainer.get(position));
+        return viewContainer.get(position);
+    }
+
+    @Override
+    public void destroyItem(ViewGroup container, int position, Object object) {
+        container.removeView(viewContainer.get(position));
+    }
+
+    @Override
+    public CharSequence getPageTitle(int position) {
+        return "";
+    }
+    }
