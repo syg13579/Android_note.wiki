@@ -4,11 +4,11 @@ Android权限主要是指应用在运行时如果需要某些功能功能，如�
 随着Android6.0的发布和普及，开发者首先得熟悉android的一些变化，权限的应用也发生了一些变化。在android6.0之前在安装时用户得同意该应用所声明的所有权限，如果不同意该应用就安装不了，但android6.0之后，用户可以不同意一些权限，例如：一个单机应用，来获取你的地理位置，在安装的时候获取你的地理位置，我肯定是不同意的，
 ### Android6.0相关的API
 在6.0之后Activity新增了checkSelfPermission（）和requestPermissions()和方法，用来检测是否拥有该权限和申请改权限，但为了兼容6.0之前的版本，android在v4包中的ContextCompat和ActivityCompat提供了同样的方法，
+
         //判断是否拥有该权限
         if (ContextCompat.checkSelfPermission(this,
                 Manifest.permission.READ_CONTACTS)
                 != PackageManager.PERMISSION_GRANTED) {
-
             // 为了更好的用户体验,Should we show an explanation?
             // 如果需要用户之前拒绝过该权限,则返回true,如果返回true则该给用户一个解释
             if (ActivityCompat.shouldShowRequestPermissionRationale(this,
