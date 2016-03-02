@@ -27,6 +27,7 @@ context通俗的讲就是上下文的意思，指的是应用中的一个基本�
         RockManager r2 = RockManager.newInstance(this.getApplicationContext());
 ### context的作用
 在启动服务，绑定服务，发送广播，注册广播接收器，访问资源文件时，Application和Activity都可以使用，但当show a Dialog , start a Activity , inflation layout时application就不能使用了，只能使用activity了就。这些都是与用户界面有关系，而用户界面的处理只能交给Activity进行处理。
+
 Infalting layouts是一个容易被忽略的问题，如果你读过这篇文章layout inflation，你就会明白这里面隐藏着一些坑…使用不同的Context就是会带你走向不同坑。当你使用LayoutInflator，并且使用Application Context后，它会返回一个View，但是这个View的主题和样式就会被忽略。这是因为，Activity 才是系统配置文件中的唯一持有主题和样式的Context。其他所有的Context都会使用系统默认的主题来渲染你的xml来生成View，最终就导致了界面并不是你想要的。
 
 
