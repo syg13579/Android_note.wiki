@@ -1,5 +1,5 @@
 ### 什么是Glide? 
-Glide，就像 Picasso，可以从多个源去加载和显示图片，同时也兼顾缓存和在做图片处理的时候维持一个低内存消耗。它已经在 Google 官方 APP （如 Google 2015开发者大会的应用程序）中使用了， 是一个性能较好的图片加载库
+Glide，就像 Picasso，可以从多个源去加载和显示图片，同时也兼顾缓存和在做图片处理的时候维持一个低内存消耗。它已经在 Google 官方 APP （如 Google 2015开发者大会的应用程序）中使用了， 是一个性能较好的图片加载库[github地址](https://github.com/bumptech/glide)
 ### Glide的基本用法
 关于我对Glide的几点理解
 * 可以设置Glide的全局配置，如设置缓存的大小，网络连接的方式等。[配置官方文档](https://github.com/bumptech/glide/wiki/Configuration)
