@@ -82,11 +82,11 @@ width是指设置popupWindow的宽度，，height是指要设置PopupWindow的�
             mBackground = background;
 通过源码可以看出，上面两个方法是给全局变量赋值用的，
 下面看显示方法
+
         public void showAsDropDown(View anchor, int xoff, int yoff, int gravity) {
             if (isShowing() || mContentView == null) {
                 return;
             }
-
             TransitionManager.endTransitions(mDecorView);
 
             registerForScrollChanged(anchor, xoff, yoff, gravity);
