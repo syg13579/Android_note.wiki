@@ -170,6 +170,8 @@ MessageQueue 和Message就比较好理解了，一个是消息队列，一个是
 通过上面的代码可以清楚的看到，当执行一个任务（Runnable）的时候,调用了post,把Runnable赋给了Message的callback，然后发送到了消息队列。
 
 下面再看看Handler处理消息的方法
+
+
         /**
          * Subclasses must implement this to receive messages.
          */
@@ -194,6 +196,7 @@ MessageQueue 和Message就比较好理解了，一个是消息队列，一个是
         private static void handleCallback(Message message) {
             message.callback.run();
         }
+
 我们知道Looper在循环消息队列的时候，取出消息时调用了Message.target.dispatchMessage()方法。从上面可以看到当消息体中有Runnable的时候，直接调用了Runnable的run方法。执行了此任务（Runnable）,当发送的是普通消息时就调用了handleMessage(msg)方法，而handleMessage(msg)是个空方法，所以当我们新建一个Handler的时候需要重写handleMessage方法。
 
 ### 实例Demo
