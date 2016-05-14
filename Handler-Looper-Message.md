@@ -96,10 +96,12 @@ MessageQueue 和Message就比较好理解了，一个是消息队列，一个是
     }
 
 再使用Looper之前必须先调用prepare() 和loop()方法，可以看到prepare()是创建了一个Looper对象
+
         private Looper(boolean quitAllowed) {
             mQueue = new MessageQueue(quitAllowed);
             mThread = Thread.currentThread();
         }
+
 而Looper的构造方法中创建了一个队列
 我们再看Looper中的loop()方法，它是写了一个死循环来遍历messageQueue，取消消息并通过msg.target.dispatchMessage(msg);来处理消息，而msg.target就是handler对象。
 
