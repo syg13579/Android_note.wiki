@@ -71,5 +71,44 @@
         valueAnimator2.setInterpolator(new LinearInterpolator());
 
 
+这里再讲一下什么是插值器。我们知道，我们通过ofInt(0,400)定义了动画的区间值是0到400；然后通过添加AnimatorUpdateListener来监听动画的实时变化。那么问题来了，0-400的值是怎么变化的呢？像我们骑自行车，还有的快有的慢呢；这个值是匀速变化的吗？如果是，那我如果想让它先加速再减速的变化该怎么办？ 
+这就是插值器的作用！插值器就是用来控制动画区间的值被如何计算出来的。比如LinearInterpolator插值器就是匀速返回区间点的值；而DecelerateInterpolator则表示开始变化快，后期变化慢；其它都类似，下面我们就看看ValueAnimator中插值器的应用方法，然后通过自定义一个插值器来看看插值器到底是什么。
 
+我们看一下LinearInterpolator
+
+        public class LinearInterpolator extends BaseInterpolator implements NativeInterpolatorFactory {
+
+            public LinearInterpolator() {
+            }
+
+            public LinearInterpolator(Context context, AttributeSet attrs) {
+            }
+
+            public float getInterpolation(float input) {
+                return input;
+            }
+
+            /** @hide */
+            @Override
+            public long createNativeInterpolator() {
+                return NativeInterpolatorFactoryHelper.createLinearInterpolator();
+            }
+        }
+
+里面就有一个getInterpolation（float input）方法
+参数input:input参数是一个float类型，它取值范围是0到1，表示当前动画的进度，取0时表示动画刚开始，取1时表示动画结束，取0.5时表示动画中间的位置，其它类推。 其实就是时间进度。。。从开始到结束（0到1）
+返回值：表示当前实际想要显示的进度。取值可以超过1也可以小于0，超过1表示已经超过目标值，小于0表示小于开始位置。 
+我们知道，在我们添加了AnimatorUpdateListener的监听以后，通过在监听函数中调用 animation.getAnimatedValue()就可以得到当前的值； 
+那当前的值是怎么来的呢？见下面的计算公式：（目前这么理解，后面会细讲真实情况） 
+当前的值 = 100 + （400 - 100）* 显示进度 
+其中100和400就是我们设置的ofInt(100,400)中的值，这个公式应该是比较容易理解的，就相当于我们做一个应用题： 
+小明从100的位置开始出发向400的位置开始跑去，在走到全程距离20%位置时，请问小明在哪个数字点上？ 
+当前的值 = 100 + （400 -100）* 0.2； 
+很简单的应用题，ofInt()中AnimatorUpdateListener中的当前值就是这么来的。从这里大家可以看到，显示进度就表示的是当前的值的位置。但由于我们可以通过指定getInterpolation()的返回值来指定当前的显示值的进度，所以随着时间的增加，我们可以让值随意在我们想让它在的位置。
+再重复一遍，input参数与任何我们设定的值没关系，只与时间有关，随着时间的增长，动画的进度也自然的增加，input参数就代表了当前动画的进度。而返回值则表示动画的当前数值进度 
+
+
+### Evaluator
+
+![](http://img.blog.csdn.net/20160120104933467?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQv/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast)
 
