@@ -187,4 +187,30 @@ ArgbEvalutor是用来做颜色值过渡转换的。可能是谷歌的开发人�
 大家可能会疑问，为什么要强制传进去自定义的Evaluator？首先，大家知道Evaluator的作用是根据当前动画的显示进度，计算出当前进度下把对应的值。那既然Object对象是我们自定的，那必然从进度到值的转换过程也必须由我们来做，不然系统哪知道你要转成个什么鬼。 
 好了，现在我们先简单看一下ofObject这个怎么用。
 
+        ValueAnimator valueAnimator2 = ValueAnimator.ofObject(new CharEvaluator(),new Character('a'),new Character('z'));
 
+        valueAnimator2.setDuration(2000);   //设置时长
+        valueAnimator2.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                char currentColor = (Character) animation.getAnimatedValue();
+                anim_text.setText(currentColor);
+            }
+        });
+        valueAnimator2.start();  //开始
+
+下面是CharEvaluator的实现
+
+        public class CharEvaluator implements TypeEvaluator<Character>{
+
+            @Override
+            public Character evaluate(float fraction, Character startValue, Character endValue) {
+                int startInt  = (int)startValue;
+                int endInt = (int)endValue;
+                int curInt = (int)(startInt + fraction *(endInt - startInt));
+                char result = (char)curInt;
+                return result;
+            }
+        }
+
+在这里，我们就利用A-Z字符在ASCII码表中对应数字是连续且递增的原理，先求出来对应字符的数字值，然后再转换成对应的字符
