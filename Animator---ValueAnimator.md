@@ -64,3 +64,12 @@
         valueAnimator2.setDuration(2000);   //设置时长
         valueAnimator2.setInterpolator(new LinearInterpolator()); //设置插值器 默认的就是 LinearInterpolator 可以设置不同的插值器
         valueAnimator2.start();  //开始
+
+
+### ValueAnimator关于插值器的用法（Interpolator）
+
+        valueAnimator2.setInterpolator(new LinearInterpolator());
+
+
+
+
