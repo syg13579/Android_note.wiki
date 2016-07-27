@@ -111,4 +111,80 @@
 ### Evaluator
 
 ![](http://img.blog.csdn.net/20160120104933467?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQv/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast)
+这幅图讲述了从定义动画的数字区间到通过AnimatorUpdateListener中得到当前动画所对应数值的整个过程。下面我们对这四个步骤具体讲解一下： 
+(1)、ofInt(0,400)表示指定动画的数字区间，是从0运动到400； 
+(2)、加速器：上面我们讲了，在动画开始后，通过加速器会返回当前动画进度所对应的数字进度，但这个数字进度是百分制的，以小数表示，如0.2 
+(3)、Evaluator:我们知道我们通过监听器拿到的是当前动画所对应的具体数值，而不是百分制的进度。那么就必须有一个地方会根据当前的数字进度，将其转化为对应的数值，这个地方就是Evaluator；Evaluator就是将从加速器返回的数字进度转成对应的数字值。所以上部分中，我们讲到的公式：当前的值 = 100 + （400 -100）* 当前显示进度
+这个公式就是在Evaluator计算的；在拿到当前数字进度所对应的值以后，将其返回 
+（4）、监听器：我们通过在AnimatorUpdateListener监听器使用animation.getAnimatedValue()函数拿到Evaluator中返回的数字值。 
+讲了这么多，Evaluator其实就是一个转换器，他能把小数进度转换成对应的数值位置
+
+### 各种Evaluator 
+首先，加速器返回的小数值，表示的是当前动画的数值进度。无论是利用ofFloat()还是利用ofInt()定义的动画都是适用的。因为无论是什么动画，它的进度必然都是在0到1之间的。0表示没开始，1表示数值运动的结束，对于任何动画都是适用的。 
+但Evaluator则不一样，我们知道Evaluator是根据加速器返回的小数进度转换成当前数值进度所对应的值。这问题就来了，如果我们使用ofInt()来定义动画，动画中的值应该都是Int类型，如果我用ofFloat()来定义动画，那么动画中的值也都是Float类型。所以如果我用ofInt()来定义动画，所对应的Evaluator在返回值时，必然要返回Int类型的值。同样，我们如果用ofFloat来定义动画，那么Evaluator在返回值时也必然返回的是Float类型的值。 
+所以每种定义方式所对应的Evaluator必然是它专用的；Evaluator专用的原因在于动画数值类型不一样，在通过Evaluator返回时会报强转错误；所以只有在动画数值类型一样时，所对应的Evaluator才能通用。所以ofInt()对应的Evaluator类名叫IntEvaluator,而ofFloat()对应的Evaluator类名叫FloatEvaluator；
+下面是IntEvaluator
+
+        public class IntEvaluator implements TypeEvaluator<Integer> {
+
+            /**
+             * This function returns the result of linearly interpolating the start and end values, with
+             * <code>fraction</code> representing the proportion between the start and end values. The
+             * calculation is a simple parametric calculation: <code>result = x0 + t * (v1 - v0)</code>,
+             * where <code>x0</code> is <code>startValue</code>, <code>x1</code> is <code>endValue</code>,
+             * and <code>t</code> is <code>fraction</code>.
+             *
+             * @param fraction   The fraction from the starting to the ending values
+             * @param startValue The start value; should be of type <code>int</code> or
+             *                   <code>Integer</code>
+             * @param endValue   The end value; should be of type <code>int</code> or <code>Integer</code>
+             * @return A linear interpolation between the start and end values, given the
+             *         <code>fraction</code> parameter.
+             */
+            public Integer evaluate(float fraction, Integer startValue, Integer endValue) {
+                int startInt = startValue;
+                return (int)(startInt + fraction * (endValue - startInt));
+            }
+        }
+
+可以看到在IntEvaluator中只有一个函数(float fraction, Integer startValue, Integer endValue) ； 
+其中fraction就是加速器中的返回值，表示当前动画的数值进度，百分制的小数表示。 
+startValue和endValue分别对应ofInt(int start,int end)中的start和end的数值； 
+比如我们假设当我们定义的动画ofInt(100,400)进行到数值进度20%的时候，那么此时在evaluate函数中，fraction的值就是0.2，startValue的值是100，endValue的值是400；
+
+### 关于ArgbEvalutor
+我们上面讲了IntEvaluator和FloatEvalutor，还说了Evalutor一般来讲不能通用，会报强转错误，也就是说，只有在数值类型相同的情况下，Evalutor才能共用。 
+其实除了IntEvaluator和FloatEvalutor，在android.animation包下，还有另外一个Evalutor叫ArgbEvalutor。 
+ArgbEvalutor是用来做颜色值过渡转换的。可能是谷歌的开发人员觉得大家对颜色值变换可能并不知道要怎么做，所以特地给我们提供了这么一个过渡Evalutor；
+
+用法如下
+
+        ValueAnimator valueAnimator2 = ValueAnimator.ofInt(0xffffff,0x000000);
+        valueAnimator2.setDuration(2000);   //设置时长
+        valueAnimator2.setEvaluator(new ArgbEvaluator());
+        valueAnimator2.setInterpolator(new LinearInterpolator()); //设置插值器 默认的就是 LinearInterpolator 可以设置不同的插值器
+        valueAnimator2.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                int currentColor = (Integer) animation.getAnimatedValue();
+                anim_text.setBackgroundColor(currentColor);
+            }
+        });
+        valueAnimator2.start();  //开始
+
+
+### ofObject()概述
+前面我们讲了ofInt()和ofFloat()来定义动画，但ofInt()只能传入Integer类型的值，而ofFloat（）则只能传入Float类型的值。那如果我们需要操作其它类型的变量要怎么办呢？其实ValueAnimator还有一个函数ofObject(),可以传进去任何类型的变量，定义如下
+
+        public static ValueAnimator ofObject(TypeEvaluator evaluator, Object... values) {
+            ValueAnimator anim = new ValueAnimator();
+            anim.setObjectValues(values);
+            anim.setEvaluator(evaluator);
+            return anim;
+        }
+
+它有两个参数，第一个是自定义的Evaluator，第二个是可变长参数，Object类型的； 
+大家可能会疑问，为什么要强制传进去自定义的Evaluator？首先，大家知道Evaluator的作用是根据当前动画的显示进度，计算出当前进度下把对应的值。那既然Object对象是我们自定的，那必然从进度到值的转换过程也必须由我们来做，不然系统哪知道你要转成个什么鬼。 
+好了，现在我们先简单看一下ofObject这个怎么用。
+
 
